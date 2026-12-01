@@ -1,11 +1,11 @@
 const myObject = {
-  create: function (prototypeList) {
+  create(prototypeList) {
     let o = Object.create(myObject);
     o.prototypes = prototypeList == null ? [] : prototypeList.slice();
     return o;
   },
 
-  call: function (funcName, parameters) {
+  call(funcName, parameters) {
     let result = searchForFunc(funcName, this);
     if (result != null) {
       return result.apply(this, parameters);
@@ -13,9 +13,9 @@ const myObject = {
     throw new Error(`Func: ${funcName}, does not exist`);
   },
 
-  addPrototype: function (prototype) {
+  addPrototype(prototype) {
     if (canReach(prototype, this)) {
-      throw new Error("Circular dependency. 'this' is already a ancestor to 'prototype'.");
+      throw new Error("Circular dependency. 'this' is already an ancestor to 'prototype'.");
     }
     this.prototypes.push(prototype);
   },
@@ -25,20 +25,21 @@ function searchForFunc(funcName, obj) {
   if (obj.hasOwnProperty(funcName)) {
     return obj[funcName];
   }
-  for (let i = 0; i < obj.prototypes.length; i++) {
-    if (searchForFunc(funcName, obj.prototypes[i])) {
+  for (const parent of obj.prototypes) {
+    const result = searchForFunc(funcName, parent);
+    if (result != null) {
       return result;
     }
   }
   return null;
 }
 
-function canReach(start, target) {
-  if (start === target) {
+function canReach(currNode, targetNode) {
+  if (currNode === targetNode) {
     return true;
   }
-  for (let i = 0; i < start.prototypes.length; i++) {
-    if (canReach(start.prototypes[i], target)) {
+  for (const parent of currNode.prototypes) {
+    if (canReach(parent, targetNode)) {
       return true;
     }
   }

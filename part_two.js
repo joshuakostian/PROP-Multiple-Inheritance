@@ -1,10 +1,10 @@
 const classPrototype = {
-  new: function () {
+  new() {
     let i = Object.create(instancePrototype);
     i.instanceClass = this;
     return i;
   },
-  addSuperClass: function (superclass) {
+  addSuperClass(superclass) {
     if (canReach(superclass, this)) {
       throw new Error("Circular dependency. 'this' is already an ancestor to 'superclass'.");
     }
@@ -13,7 +13,7 @@ const classPrototype = {
 };
 
 const instancePrototype = {
-  call: function (funcName, parameters) {
+  call(funcName, parameters) {
     let found = this.hasOwnProperty(funcName)
       ? this[funcName]
       : searchForFunc(funcName, this.instanceClass);
@@ -35,8 +35,8 @@ function searchForFunc(funcName, obj) {
   if (obj.hasOwnProperty(funcName)) {
     return obj[funcName];
   }
-  for (let i = 0; i < obj.superclasses.length; i++) {
-    let result = searchForFunc(funcName, obj.superclasses[i]);
+  for (const parent of obj.superclasses) {
+    const result = searchForFunc(funcName, parent);
     if (result != null) {
       return result;
     }
@@ -44,12 +44,12 @@ function searchForFunc(funcName, obj) {
   return null;
 }
 
-function canReach(start, target) {
-  if (start === target) {
+function canReach(currNode, targetNode) {
+  if (currNode === targetNode) {
     return true;
   }
-  for (let i = 0; i < start.superclasses.length; i++) {
-    if (canReach(start.superclasses[i], target)) {
+  for (const parent of currNode.superclasses) {
+    if (canReach(parent, targetNode)) {
       return true;
     }
   }
